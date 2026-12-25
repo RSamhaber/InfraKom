@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "immediatkommission"
+version = "3.0.0"
+description = "Weimar Immediatkommission v3.0 (Pilot v1) zero-LLM Spine CLI"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+jr = "immediatkommission.jr_client:main"
+jr-submit = "immediatkommission.jr_submit:main"
+registrator = "immediatkommission.registrator:main"
+clerk = "immediatkommission.clerk:main"
+kanzlist = "immediatkommission.kanzlist:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

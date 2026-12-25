@@ -1,0 +1,23 @@
+# Sanitized configuration template for Immediatkommission v3.0+
+# Copy to `spine.toml` outside the repository and adjust paths for your machine.
+# Never commit your live `spine.toml` or private SSH keys.
+
+[apparatus]
+mode = "calibration"                 # "calibration" (first 3 Akten) | "steady_state"
+registratur_path = "/path/to/workspace/registratur.git"
+work_dir = "/path/to/workspace/work"
+allowed_signers = "/path/to/workspace/keys/allowed_signers"
+
+[custody]
+eingang_dir = "/path/to/readonly/data_vault"
+verschlusssache_dir = "/path/to/sealed/holdout"   # Minister-only; unmounted from executor
+
+[limits]
+max_runs_per_akte = 25
+max_consecutive_failures = 3
+max_korreferat_strikes = 2
+size_guard_bytes = 1048576           # 1 MiB artifact guard inside registratur.git
+
+[execution]
+# Optional remote worker config if compute runs over SSH
+remote_enabled = false
