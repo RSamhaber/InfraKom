@@ -37,4 +37,4 @@ ssh-keygen -t ed25519 -f keys/minister_ed25519 -N ""
 
 Prevents **unnoticed nonsense** (silent bugs, hidden retries, stale caches, self-certified tests, flattered reviews). Deliberate sovereign exceptions (`nachtrag`, `impasse-ruling`, `zda`) remain allowed, SSH-signed, and permanently visible in the log.
 
-See [`docs/DESIGN_RATIONALE.md`](docs/DESIGN_RATIONALE.md) and [`docs/FORMAL_MODEL_AND_V31.md`](docs/FORMAL_MODEL_AND_V31.md).
+See [`docs/DESIGN_RATIONALE.md`](docs/DESIGN_RATIONALE.md), [`docs/FORMAL_MODEL_AND_V31.md`](docs/FORMAL_MODEL_AND_V31.md), and the interactive static visual-audit viewer showcase in [`docs/showcase/`](docs/showcase/README.md) ([live via GitHub Pages](https://rsamhaber.github.io/InfraKom/showcase/) when `/docs` Pages is enabled).

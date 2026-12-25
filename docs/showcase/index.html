@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Immediatkommission — Vetting Sheet Audit Showcase (Akte 2026-002)</title>
+<style>
+  :root {
+    --bg: #121417;
+    --bar: #1b1f24;
+    --bar2: #161a1f;
+    --tab: #232830;
+    --tab-active: #2e3642;
+    --border: #323a46;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --danger: #f85149;
+    --warn: #d29922;
+    --ok: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  .tabbar {
+    display: flex; align-items: flex-end; gap: 4px;
+    padding: 8px 10px 0 10px;
+    background: #0d1013;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .tab {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 13px;
+    background: var(--tab); color: var(--muted);
+    border: 1px solid transparent; border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer; user-select: none; white-space: nowrap;
+    transition: background .12s, color .12s;
+  }
+  .tab:hover { background: #29303a; color: var(--text); }
+  .tab.active {
+    background: var(--bar); color: var(--text);
+    border-color: var(--border);
+    position: relative; top: 1px; padding-bottom: 8px;
+    font-weight: 600;
+  }
+  .badge {
+    font-size: 11px; font-weight: 600;
+    padding: 1px 6px; border-radius: 999px;
+    background: #30363d; color: #c9d1d9;
+  }
+  .tab.active .badge { background: #1f6feb; color: #fff; }
+  .note-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--warn); display: inline-block; flex-shrink: 0;
+  }
+  .spacer { flex: 1; }
+  .meta-tag {
+    color: var(--muted); font-size: 11px; padding: 0 6px 8px 6px; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .static-pill {
+    background: #1f2b3d; border: 1px solid #388bfd; color: #8ec3ff;
+    border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 600;
+  }
+
+  .toolbar, .drawbar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 6px 12px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .drawbar { background: var(--bar2); padding: 5px 12px; }
+  .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+  .btn {
+    background: var(--tab); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 9px; cursor: pointer; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--tab-active); }
+  .btn.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn-rec { border-color: #6e2d2d; color: #ffb3b0; }
+  .btn-rec:hover:not(:disabled) { background: #3d1d20; }
+  .btn-rec.recording {
+    background: #b62324; border-color: #f85149; color: #fff;
+    animation: pulseRec 1.2s infinite;
+  }
+  @keyframes pulseRec {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(248,81,73,.65); }
+    50% { box-shadow: 0 0 0 6px rgba(248,81,73,0); }
+  }
+  .rec-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #f85149; display: inline-block;
+  }
+  .btn-rec.recording .rec-dot { background: #fff; }
+  .btn-pkt {
+    background: #3b2d68; border-color: #7c5cff; color: #ece6ff; font-weight: 600;
+  }
+  .btn-pkt:hover:not(:disabled) { background: #4d3b86; }
+
+  .path-box {
+    flex: 1; min-width: 180px;
+    background: #0d1013; border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 9px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .counter { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .save-status { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+  .swatch {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer; padding: 0;
+  }
+  .swatch.active { border-color: #fff; transform: scale(1.12); }
+  select.ctrl {
+    background: var(--tab); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 6px; font-size: 12px;
+  }
+
+  .pills {
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 12px;
+    background: #14181d;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .pill {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 2px 8px; cursor: pointer; font-size: 11px; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pill:hover { color: var(--text); border-color: #4c5664; }
+  .pill.active { background: #1f6feb; border-color: #388bfd; color: #fff; font-weight: 600; }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+  .pill .dot.rec { background: var(--danger); }
+
+  .rec-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 5px 12px;
+    background: #3a1518; border-bottom: 1px solid #8c262b;
+    color: #ffd8d6; font-size: 12px; flex-shrink: 0;
+  }
+  .rec-banner.show { display: flex; }
+
+  .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .viewport {
+    flex: 1; overflow: auto; padding: 14px;
+    display: flex; justify-content: center; align-items: flex-start;
+    position: relative;
+  }
+  .viewport.actual { justify-content: flex-start; }
+
+  .stage { position: relative; display: inline-block; line-height: 0; user-select: none; }
+  .viewport.fit .stage img.main-img {
+    max-width: calc(100vw - 380px);
+    max-height: calc(100vh - 205px);
+    width: auto; height: auto; display: block;
+  }
+  .workspace.drawer-hidden .viewport.fit .stage img.main-img {
+    max-width: calc(100vw - 36px);
+  }
+  .viewport.actual .stage img.main-img { max-width: none; max-height: none; display: block; }
+  img.main-img {
+    border: 1px solid var(--border); border-radius: 6px;
+    background: #000; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+  }
+
+  svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  svg.overlay.hidden { display: none; }
+  svg.overlay.tool-pan { cursor: default; }
+  svg.overlay.tool-draw { cursor: crosshair; }
+  svg.overlay.tool-text { cursor: text; }
+  svg.overlay.tool-pin { cursor: copy; }
+  .annot-item { cursor: pointer; }
+  .annot-selected { filter: drop-shadow(0 0 6px #58a6ff); }
+
+  .inline-text-box {
+    position: absolute; z-index: 20;
+    background: rgba(13,16,19,.95);
+    border: 1px solid var(--accent); border-radius: 6px;
+    padding: 6px; display: flex; gap: 6px; align-items: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,.6);
+  }
+  .inline-text-box input {
+    background: #0d1013; color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 7px; font-size: 13px; min-width: 220px; outline: none;
+  }
+
+  .grid {
+    width: 100%; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px; align-content: start;
+  }
+  .card {
+    background: var(--bar); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; cursor: pointer; transition: border-color .12s, transform .12s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card img { width: 100%; height: 220px; object-fit: contain; background: #000; display: block; }
+  .card-label {
+    padding: 6px 10px; font-size: 12px; color: var(--text);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .drawer {
+    width: 340px; flex-shrink: 0;
+    background: var(--bar); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .workspace.drawer-hidden .drawer { display: none; }
+  .drawer-hdr {
+    padding: 9px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 600; font-size: 12px;
+  }
+  .drawer-compose {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .drawer-compose textarea, .comment-card textarea {
+    width: 100%; resize: vertical; min-height: 50px;
+    background: #0d1013; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; font: inherit; font-size: 12px;
+  }
+  .drawer-compose textarea:focus, .comment-card textarea:focus { outline: none; border-color: var(--accent); }
+  .drawer-list {
+    flex: 1; overflow-y: auto; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .empty-notes { color: var(--muted); font-size: 12px; text-align: center; padding: 20px 8px; }
+
+  .comment-card {
+    background: #14181e; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 9px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .comment-card.highlight { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .comment-card.truncated { border-color: #9e6a03; background: #1d1912; }
+  .comment-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; color: var(--muted);
+  }
+  .tag {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; letter-spacing: .2px;
+  }
+  .tag-pin { background: #1f6feb; color: #fff; }
+  .tag-voice { background: #238636; color: #fff; }
+  .tag-trunc { background: #9e6a03; color: #fff; }
+  .tag-note { background: #30363d; color: #c9d1d9; }
+  .comment-card audio { width: 100%; height: 32px; }
+  .icon-del {
+    background: transparent; border: none; color: var(--muted);
+    cursor: pointer; font-size: 12px; padding: 2px 5px; border-radius: 4px;
+  }
+  .icon-del:hover { color: var(--danger); background: rgba(248,81,73,.12); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,.65);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(620px, 100%); max-height: 90vh; overflow-y: auto;
+    background: var(--bar); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.65);
+    display: flex; flex-direction: column;
+  }
+  .modal-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 14px;
+  }
+  .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .scope-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scope-opt {
+    flex: 1; min-width: 180px;
+    background: #14181e; border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; cursor: pointer; display: flex; gap: 8px; align-items: flex-start;
+  }
+  .scope-opt.active { border-color: #7c5cff; background: #1e1933; }
+  .modal textarea {
+    width: 100%; min-height: 60px; resize: vertical;
+    background: #0d1013; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 9px; font: inherit; font-size: 12px;
+  }
+  .pkt-ready {
+    background: #12161d; border: 1px solid #3c4757; border-radius: 8px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .pkt-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pkt-files { display: flex; flex-wrap: wrap; gap: 6px; max-height: 140px; overflow-y: auto; }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--tab); border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .pkt-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  .toasts {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #1f252d; color: var(--text);
+    border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 6px; padding: 8px 14px; font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.55); max-width: 560px;
+  }
+  .toast.warn { border-left-color: var(--warn); }
+  .toast.err  { border-left-color: var(--danger); }
+  .toast.ok   { border-left-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="tabbar" id="tabbar"></div>
+
+  <div class="toolbar">
+    <button class="btn" id="prevBtn" title="Previous sheet (←)">◀ Prev</button>
+    <button class="btn" id="nextBtn" title="Next sheet (→)">Next ▶</button>
+    <span class="counter" id="counter">1 / 1</span>
+    <div class="path-box" id="pathBox"></div>
+    <button class="btn btn-rec" id="recBtn" title="Record in-browser voice note for current sheet (R)">
+      <span class="rec-dot"></span><span id="recLabel">Record</span>
+    </button>
+    <button class="btn btn-pkt" id="packetBtn" title="Bundle annotated PNGs, voice notes & summary into a downloadable ZIP packet">
+      📦 Packet ZIP
+    </button>
+    <div class="sep"></div>
+    <button class="btn" id="modeSingle">Single</button>
+    <button class="btn" id="modeGrid">Grid</button>
+    <button class="btn" id="zoomBtn" title="Toggle Fit / 100% (Z)">Zoom: Fit</button>
+    <button class="btn active" id="drawerBtn" title="Toggle Comments & Voice drawer">Notes (0)</button>
+  </div>
+
+  <div class="drawbar" id="drawbar">
+    <button class="btn active" data-tool="pan" title="Select / Pan (V)">↖ Select</button>
+    <button class="btn" data-tool="freeform" title="Freeform draw (D)">✎ Freeform</button>
+    <button class="btn" data-tool="arrow" title="Arrow (A)">↗ Arrow</button>
+    <button class="btn" data-tool="rect" title="Rectangle (B)">▭ Rect</button>
+    <button class="btn" data-tool="ellipse" title="Circle / Ellipse (C)">◯ Ellipse</button>
+    <button class="btn" data-tool="text" title="Text label on sheet (T)">T Text</button>
+    <button class="btn" data-tool="pin" title="Drop numbered comment pin (P)">📍 Pin</button>
+    <div class="sep"></div>
+    <div id="swatches" style="display:flex;align-items:center;gap:5px;"></div>
+    <select class="ctrl" id="strokeSelect" title="Stroke / Font scale">
+      <option value="3">Thin</option>
+      <option value="6" selected>Medium</option>
+      <option value="11">Thick</option>
+      <option value="18">Heavy</option>
+    </select>
+    <div class="sep"></div>
+    <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button class="btn" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <button class="btn" id="delSelBtn" title="Delete selected item (Del)">✕ Delete Sel</button>
+    <button class="btn" id="toggleOverlayBtn" title="Show/Hide Overlay (H)">Overlay: On</button>
+    <button class="btn" id="clearBtn" title="Clear all drawings on this sheet">Clear</button>
+    <div class="sep"></div>
+    <button class="btn" id="exportPngBtn" title="Download annotated PNG">⬇ PNG</button>
+    <button class="btn" id="exportMdBtn" title="Download all comments & voice log as Markdown">⬇ Notes MD</button>
+    <button class="btn" id="resetDemoBtn" title="Restore original Akte 2026-002 audit annotations">↺ Reset Demo</button>
+    <span class="spacer"></span>
+    <span class="save-status" id="saveStatus">Static Showcase (localStorage)</span>
+  </div>
+
+  <div class="rec-banner" id="recBanner">
+    <div>
+      <strong>● RECORDING</strong> — attached to <code id="recTarget"></code> (<span id="recTimer">00:00</span>).
+      Changing sheets will auto-stop &amp; file as <em>truncated recording</em>.
+    </div>
+    <button class="btn btn-rec recording" id="recBannerStop">■ Stop &amp; File</button>
+  </div>
+
+  <div class="pills" id="pills"></div>
+
+  <div class="workspace" id="workspace">
+    <div class="viewport fit" id="viewport"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-hdr">
+        <span>Comments &amp; Voice Notes</span>
+        <span style="color:var(--muted);font-weight:400;" id="drawerSheetTag"></span>
+      </div>
+      <div class="drawer-compose">
+        <textarea id="newCommentInput" placeholder="Add a sheet comment… (Saved in browser localStorage)"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:11px;color:var(--muted);">Ctrl+Enter to save</span>
+          <button class="btn active" id="addCommentBtn">+ Add Comment</button>
+        </div>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pktModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span>📦 Build Vetting Packet (Static Client-Side ZIP)</span>
+      <button class="btn" id="pktCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="scope-row">
+        <label class="scope-opt active" id="scopeAnnotatedOpt">
+          <input type="radio" name="pktScope" value="annotated" checked />
+          <div>
+            <strong>All Annotated Sheets (<span id="pktAnnotCount">0</span>)</strong>
+            <div style="font-size:11px;color:var(--muted);">Every sheet with drawings, pins, comments, or voice notes</div>
+          </div>
+        </label>
+        <label class="scope-opt" id="scopeCurrentOpt">
+          <input type="radio" name="pktScope" value="current" />
+          <div>
+            <strong>Current Sheet Only</strong>
+            <div style="font-size:11px;color:var(--muted);" id="pktCurrentName"></div>
+          </div>
+        </label>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Optional framing note (included at top of <code>00_PACKET_SUMMARY.md</code>):</div>
+        <textarea id="pktPromptInput" placeholder="e.g. Inspect the circled cutouts and numbered pins from Akte 2026-002…"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-pkt" id="pktBuildBtn">Build &amp; Package ZIP</button>
+      </div>
+
+      <div class="pkt-ready" id="pktReady" style="display:none;">
+        <div class="pkt-actions">
+          <button class="btn btn-pkt" id="pktDownloadZipBtn">⬇ Download Packet ZIP</button>
+          <button class="btn" id="pktCopySummaryBtn">📄 Copy Summary MD</button>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:5px;" id="pktMetaLine"></div>
+          <div class="pkt-files" id="pktFilesList"></div>
+        </div>
+        <div class="pkt-hint">
+          Built 100% client-side in your browser from fixed static PNGs. Local operator bridges (OS clipboard file-drop, Explorer launch, and Google Drive staging upload) are available when running with the local Spine server.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const STORAGE_KEY = "infrakom_vetting_showcase_v1";
+const SEED_ANNOTATIONS = {"version": 1, "sheets": {"vetoed_contact_sheet_p001.png": {"shapes": [{"id": "sh_my39ns0v_abd0a", "type": "rect", "color": "#ff4d4f", "strokeWidth": 3, "x1": 398.2, "y1": 588.2, "x2": 505.7, "y2": 705.2}], "comments": [{"id": "pin_my39mn7t_5h3xr", "kind": "pin", "x": 39.8, "y": 61.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:41"}, {"id": "pin_my39mo23_37rx9", "kind": "pin", "x": 158.6, "y": 73.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:42"}, {"id": "pin_my39moud_545jk", "kind": "pin", "x": 270.8, "y": 92.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:43"}, {"id": "pin_my39mp2y_74wig", "kind": "pin", "x": 341.2, "y": 88.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:43"}, {"id": "pin_my39mph3_1edxl", "kind": "pin", "x": 458.1, "y": 83.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:44"}, {"id": "pin_my39mr63_79n3x", "kind": "pin", "x": 669.2, "y": 81.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:46"}, {"id": "pin_my39mthr_wej21", "kind": "pin", "x": 858.4, "y": 67.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:49"}, {"id": "pin_my39mub9_ad8it", "kind": "pin", "x": 50.2, "y": 188.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:50"}, {"id": "pin_my39muxe_s5yiw", "kind": "pin", "x": 266.1, "y": 184.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:51"}, {"id": "pin_my39mvcs_pgs5o", "kind": "pin", "x": 339.3, "y": 187.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:51"}, {"id": "pin_my39mvzi_sbubk", "kind": "pin", "x": 775.7, "y": 192.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:52"}, {"id": "pin_my39my6p_r7so8", "kind": "pin", "x": 850.8, "y": 297.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:55"}, {"id": "pin_my39mz6r_a1v3x", "kind": "pin", "x": 154.8, "y": 410.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:56"}, {"id": "pin_my39n07f_vyaqi", "kind": "pin", "x": 459.1, "y": 425.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:57"}, {"id": "pin_my39n1ia_hxbjk", "kind": "pin", "x": 171, "y": 517.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:29:59"}, {"id": "pin_my39n3xp_4c22r", "kind": "pin", "x": 67.3, "y": 656.7, "color": "#ff4d4f", "text": "center definetely a galaxy!", "createdAt": "2026-12-25T17:30:02"}, {"id": "pin_my39o5ye_oenct", "kind": "pin", "x": 731, "y": 619.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:30:52"}, {"id": "pin_my39o6hn_538c2", "kind": "pin", "x": 851.8, "y": 637.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:30:52"}, {"id": "pin_my39o6sx_dqpj5", "kind": "pin", "x": 965.9, "y": 638.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:30:53"}, {"id": "pin_my39obqu_dj6tj", "kind": "pin", "x": 363.1, "y": 868.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:30:59"}, {"id": "pin_my39ocua_46uxw", "kind": "pin", "x": 660.7, "y": 877.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:00"}, {"id": "pin_my39oeum_tjbdz", "kind": "pin", "x": 448.6, "y": 971.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:03"}, {"id": "pin_my39of7j_me8jn", "kind": "pin", "x": 580.8, "y": 980.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:04"}, {"id": "pin_my39ofni_i1lyj", "kind": "pin", "x": 655.9, "y": 986.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:04"}, {"id": "pin_my39og93_18yxl", "kind": "pin", "x": 961.1, "y": 967.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:05"}, {"id": "pin_my39ohgn_izsc1", "kind": "pin", "x": 260.4, "y": 1093.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:06"}, {"id": "pin_my39oicq_bejzg", "kind": "pin", "x": 560.8, "y": 1087.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:08"}, {"id": "pin_my39oint_b1clg", "kind": "pin", "x": 442.9, "y": 1097.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:08"}, {"id": "pin_my39ojig_tu61n", "kind": "pin", "x": 953.5, "y": 1094.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:09"}, {"id": "mkr_my3aj9vi_7jevp", "kind": "marker", "shapeId": "sh_my39ns0v_abd0a", "shapeType": "rect", "color": "#ff4d4f", "x": 398.2, "y": 588.2, "text": "", "createdAt": "2026-12-25T17:55:03"}]}, "vetoed_contact_sheet_p002.png": {"shapes": [{"id": "sh_my39pkt4_r5n86", "type": "arrow", "color": "#fadb14", "strokeWidth": 3, "x1": 995.4, "y1": 24.4, "x2": 979.2, "y2": 47.2}], "comments": [{"id": "pin_my39osuh_onuct", "kind": "pin", "x": 61.6, "y": 76.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:21"}, {"id": "pin_my39ouka_be2yo", "kind": "pin", "x": 261.3, "y": 73.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:23"}, {"id": "pin_my39ov04_pnhx5", "kind": "pin", "x": 468.6, "y": 72.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:24"}, {"id": "pin_my39owa6_9gu84", "kind": "pin", "x": 769.1, "y": 78.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:26"}, {"id": "pin_my39oytz_fl6i1", "kind": "pin", "x": 163.4, "y": 190.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:31:29"}, {"id": "pin_my39p22p_26bo7", "kind": "pin", "x": 924, "y": 71, "color": "#fadb14", "text": "check out that wicked arc", "createdAt": "2026-12-25T17:31:33"}, {"id": "pin_my39q37t_83sl3", "kind": "pin", "x": 429.6, "y": 156.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:21"}, {"id": "pin_my39q41u_wv5r7", "kind": "pin", "x": 773.8, "y": 157.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:22"}, {"id": "pin_my39q4u1_tb4rg", "kind": "pin", "x": 141.5, "y": 265.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:23"}, {"id": "pin_my39q5og_49ov6", "kind": "pin", "x": 339.3, "y": 262.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:25"}, {"id": "pin_my39q6ys_1qm2b", "kind": "pin", "x": 643.6, "y": 320.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:26"}, {"id": "pin_my39q7tb_c7scs", "kind": "pin", "x": 772.9, "y": 270.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:27"}, {"id": "pin_my39q86u_xrx69", "kind": "pin", "x": 842.3, "y": 307.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:28"}, {"id": "pin_my39q9df_uqs3o", "kind": "pin", "x": 839.4, "y": 410.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:29"}, {"id": "pin_my39q9mi_1dgyl", "kind": "pin", "x": 964.9, "y": 415.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:30"}, {"id": "pin_my39qaf7_i9rh2", "kind": "pin", "x": 154.8, "y": 521.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:31"}, {"id": "pin_my39qcrq_2v55c", "kind": "pin", "x": 153.9, "y": 652.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:34"}, {"id": "pin_my39qglg_kmfzw", "kind": "pin", "x": 781.4, "y": 622.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:39"}, {"id": "pin_my39qh5r_qopt7", "kind": "pin", "x": 957.3, "y": 637.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:39"}, {"id": "pin_my39qirt_ygqj7", "kind": "pin", "x": 238.5, "y": 772.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:41"}, {"id": "pin_my39qjpb_t2ix8", "kind": "pin", "x": 532.3, "y": 766, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:43"}, {"id": "pin_my39qk53_2doff", "kind": "pin", "x": 453.4, "y": 770.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:43"}, {"id": "pin_my39qpcf_tvlzo", "kind": "pin", "x": 452.4, "y": 1096.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:32:50"}, {"id": "mkr_my3aj9vi_q8spe", "kind": "marker", "shapeId": "sh_my39pkt4_r5n86", "shapeType": "arrow", "color": "#fadb14", "x": 995.4, "y": 24.4, "text": "", "createdAt": "2026-12-25T17:55:03"}]}, "vetoed_contact_sheet_p003.png": {"shapes": [{"id": "sh_my3aawep_xil0q", "type": "rect", "color": "#ff4d4f", "strokeWidth": 6, "x1": 94.4, "y1": 229.9, "x2": 206.5, "y2": 374.2}], "comments": [{"id": "pin_my3abfyc_m6cku", "kind": "pin", "x": 151.5, "y": 544.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T17:48:58"}, {"id": "mkr_my3aj9vi_ky3dz", "kind": "marker", "shapeId": "sh_my3aawep_xil0q", "shapeType": "rect", "color": "#ff4d4f", "x": 94.4, "y": 229.9, "text": "wicked arcs. ", "createdAt": "2026-12-25T17:55:03"}, {"id": "pin_my3arp8m_d5p7q", "kind": "pin", "x": 978.5, "y": 180.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:01:36"}, {"id": "pin_my3asbro_cvyt3", "kind": "pin", "x": 767.3, "y": 529.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:05"}, {"id": "pin_my3asdyd_ei61e", "kind": "pin", "x": 53.2, "y": 631.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:08"}, {"id": "pin_my3asg5d_m9dnu", "kind": "pin", "x": 153.1, "y": 744.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:11"}, {"id": "pin_my3asgn7_st9r7", "kind": "pin", "x": 456.8, "y": 752, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:12"}, {"id": "pin_my3ashma_figl2", "kind": "pin", "x": 954.2, "y": 860.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:13"}, {"id": "pin_my3asj87_puu73", "kind": "pin", "x": 466.3, "y": 1087, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:15"}, {"id": "pin_my3asjsj_lqw9b", "kind": "pin", "x": 660, "y": 1092.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:16"}, {"id": "pin_my3asnih_odv4m", "kind": "pin", "x": 256.4, "y": 1112.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:02:21"}]}, "vetoed_contact_sheet_p007.png": {"shapes": [], "comments": [{"id": "pin_my3aufly_qaatx", "kind": "pin", "x": 148.5, "y": 93.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:44"}, {"id": "pin_my3augn9_3sgty", "kind": "pin", "x": 470.8, "y": 97.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:45"}, {"id": "pin_my3auh1g_u794w", "kind": "pin", "x": 769.4, "y": 93.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:45"}, {"id": "pin_my3aul9z_4s6ri", "kind": "pin", "x": 565, "y": 277.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:51"}, {"id": "pin_my3aum7x_kioej", "kind": "pin", "x": 150.4, "y": 380.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:52"}, {"id": "pin_my3aumx5_bebti", "kind": "pin", "x": 284.5, "y": 385.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:53"}, {"id": "pin_my3auq5a_pvizs", "kind": "pin", "x": 682.9, "y": 496.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:57"}, {"id": "pin_my3aurfd_deipi", "kind": "pin", "x": 279.7, "y": 494.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:03:59"}, {"id": "pin_my3aushw_dl6nf", "kind": "pin", "x": 153.3, "y": 604.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:00"}, {"id": "pin_my3autpv_zi0ii", "kind": "pin", "x": 658.1, "y": 601.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:02"}, {"id": "pin_my3auu5c_ntl2s", "kind": "pin", "x": 758.9, "y": 607.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:02"}, {"id": "pin_my3auuug_p38bm", "kind": "pin", "x": 956.7, "y": 609.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:03"}, {"id": "pin_my3auvfz_7oc0b", "kind": "pin", "x": 23, "y": 722.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:04"}, {"id": "pin_my3auw0j_8wjuw", "kind": "pin", "x": 247.4, "y": 716.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:05"}, {"id": "pin_my3auy5p_2o1jw", "kind": "pin", "x": 21.1, "y": 842.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:08"}, {"id": "pin_my3auywl_zro9y", "kind": "pin", "x": 333, "y": 842.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:09"}, {"id": "pin_my3av1ly_8dya8", "kind": "pin", "x": 237.9, "y": 945.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:12"}, {"id": "pin_my3av2pz_4fuc4", "kind": "pin", "x": 725.7, "y": 951, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:14"}, {"id": "pin_my3av3hw_mmgzh", "kind": "pin", "x": 836.9, "y": 959.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:15"}, {"id": "pin_my3av3vc_674nb", "kind": "pin", "x": 988.1, "y": 956.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:15"}, {"id": "pin_my3av4uq_h9hat", "kind": "pin", "x": 27.7, "y": 1069.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:16"}, {"id": "pin_my3av5um_h06u4", "kind": "pin", "x": 323.5, "y": 1067, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:18"}, {"id": "pin_my3av69b_47yhq", "kind": "pin", "x": 442.3, "y": 1065.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:18"}, {"id": "pin_my3av6xl_36unh", "kind": "pin", "x": 522.2, "y": 1052.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:19"}, {"id": "pin_my3av7d5_rcxwi", "kind": "pin", "x": 670.5, "y": 1052.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:20"}, {"id": "pin_my3av7um_rvk60", "kind": "pin", "x": 751.3, "y": 1059.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:20"}, {"id": "pin_my3av9bl_3108h", "kind": "pin", "x": 875.9, "y": 1057.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:04:22"}]}, "vetoed_contact_sheet_p010.png": {"shapes": [], "comments": [{"id": "pin_my3awicc_v9y8c", "kind": "pin", "x": 371, "y": 43.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:20"}, {"id": "pin_my3awir9_42qdt", "kind": "pin", "x": 193.2, "y": 39.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:21"}, {"id": "pin_my3awj15_rwd2r", "kind": "pin", "x": 63.9, "y": 38.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:21"}, {"id": "pin_my3awjra_0fbpn", "kind": "pin", "x": 521.2, "y": 28.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:22"}, {"id": "pin_my3awkg0_0949r", "kind": "pin", "x": 838.8, "y": 43, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:23"}, {"id": "pin_my3awlfo_q12lk", "kind": "pin", "x": 134.2, "y": 260.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:24"}, {"id": "pin_my3awlx6_m6pe0", "kind": "pin", "x": 539.3, "y": 281.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:25"}, {"id": "pin_my3awm5f_1gjc6", "kind": "pin", "x": 635.3, "y": 269.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:25"}, {"id": "pin_my3awnit_mdfrf", "kind": "pin", "x": 663.9, "y": 435.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:27"}, {"id": "pin_my3awo8b_madia", "kind": "pin", "x": 970, "y": 492.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:28"}, {"id": "pin_my3awogn_nqysp", "kind": "pin", "x": 962.4, "y": 414.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:28"}, {"id": "pin_my3awpfc_smklf", "kind": "pin", "x": 665.8, "y": 550.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:30"}, {"id": "pin_my3awpwx_wzt93", "kind": "pin", "x": 452.8, "y": 561.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:30"}, {"id": "pin_my3awql2_8lues", "kind": "pin", "x": 42, "y": 674.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:31"}, {"id": "pin_my3awrn0_l02z2", "kind": "pin", "x": 468, "y": 666.7, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:33"}, {"id": "pin_my3awsbv_nt45o", "kind": "pin", "x": 747.5, "y": 663.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:33"}, {"id": "pin_my3awslb_lrp5q", "kind": "pin", "x": 861.6, "y": 641, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:34"}, {"id": "pin_my3awted_va9yp", "kind": "pin", "x": 857.8, "y": 765.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:35"}, {"id": "pin_my3awu6z_262cr", "kind": "pin", "x": 355.8, "y": 759.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:36"}, {"id": "pin_my3awuey_48er3", "kind": "pin", "x": 254, "y": 748.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:36"}, {"id": "pin_my3awux3_2x25o", "kind": "pin", "x": 49.6, "y": 875.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:37"}, {"id": "pin_my3awvvh_dyxqf", "kind": "pin", "x": 145.6, "y": 877.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:38"}, {"id": "pin_my3aww49_t9eok", "kind": "pin", "x": 243.6, "y": 873, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:38"}, {"id": "pin_my3awwci_r6rzr", "kind": "pin", "x": 355.8, "y": 870.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:39"}, {"id": "pin_my3awwle_1ge9i", "kind": "pin", "x": 432.8, "y": 871.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:39"}, {"id": "pin_my3awwub_up9us", "kind": "pin", "x": 531.7, "y": 867.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:39"}, {"id": "pin_my3awxbo_husck", "kind": "pin", "x": 664.8, "y": 875.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:40"}, {"id": "pin_my3awxm2_p3mx0", "kind": "pin", "x": 749.4, "y": 861.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:40"}, {"id": "pin_my3awxv3_54t6k", "kind": "pin", "x": 872.1, "y": 873, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:41"}, {"id": "pin_my3awyrq_a4d0i", "kind": "pin", "x": 980.5, "y": 868.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:42"}, {"id": "pin_my3awzm3_0stfx", "kind": "pin", "x": 953.9, "y": 980.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:43"}, {"id": "pin_my3awzuz_418gv", "kind": "pin", "x": 856.9, "y": 990.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:43"}, {"id": "pin_my3ax0h3_a7el1", "kind": "pin", "x": 634.4, "y": 990, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:44"}, {"id": "pin_my3ax0no_thnpa", "kind": "pin", "x": 536.4, "y": 1000.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:44"}, {"id": "pin_my3ax0w6_i2jr6", "kind": "pin", "x": 446.1, "y": 999.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:45"}, {"id": "pin_my3ax1f7_i6ozf", "kind": "pin", "x": 752.3, "y": 980.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:45"}, {"id": "pin_my3ax1s0_p5dxi", "kind": "pin", "x": 342.5, "y": 1002.3, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:46"}, {"id": "pin_my3ax1zy_fh7s2", "kind": "pin", "x": 238.8, "y": 997.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:46"}, {"id": "pin_my3ax2ho_7hstq", "kind": "pin", "x": 144.7, "y": 990, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:47"}, {"id": "pin_my3ax2u2_kks72", "kind": "pin", "x": 40.1, "y": 1006.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:47"}, {"id": "pin_my3ax3b2_heorz", "kind": "pin", "x": 41.1, "y": 1084.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:48"}, {"id": "pin_my3ax3j1_pevx6", "kind": "pin", "x": 180.8, "y": 1093.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:48"}, {"id": "pin_my3ax3tn_xzkfu", "kind": "pin", "x": 265.4, "y": 1112.6, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:48"}, {"id": "pin_my3ax49m_s9eoe", "kind": "pin", "x": 533.6, "y": 1101.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:49"}, {"id": "pin_my3ax4i7_i3uxd", "kind": "pin", "x": 642, "y": 1090.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:49"}, {"id": "pin_my3ax55v_ly5ni", "kind": "pin", "x": 742.8, "y": 1097.4, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:50"}, {"id": "pin_my3ax5jg_hgv9i", "kind": "pin", "x": 937.7, "y": 1077.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:05:51"}]}, "vetoed_contact_sheet_p013.png": {"shapes": [], "comments": [{"id": "pin_my3ay0l3_wib4v", "kind": "pin", "x": 36.3, "y": 71.5, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:31"}, {"id": "pin_my3ay2e0_lsigh", "kind": "pin", "x": 270.2, "y": 895.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:33"}, {"id": "pin_my3ay2o7_mvf02", "kind": "pin", "x": 56.3, "y": 875.9, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:33"}, {"id": "pin_my3ay3cw_61ig8", "kind": "pin", "x": 555.5, "y": 1089.8, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:34"}, {"id": "pin_my3ay45a_6opav", "kind": "pin", "x": 560.2, "y": 194.1, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:35"}, {"id": "pin_my3ay4vo_ftnwj", "kind": "pin", "x": 344.4, "y": 211.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:36"}, {"id": "pin_my3ay8dg_wcbte", "kind": "pin", "x": 981.4, "y": 444.2, "color": "#ff4d4f", "text": "", "createdAt": "2026-12-25T18:06:41"}]}}};
+
+const TABS = [
+  {
+    id: "top10",
+    title: "Top 10 (5ae918f1b44a)",
+    files: ["top10_contact_sheet.png"]
+  },
+  {
+    id: "kept_sample",
+    title: "Kept Sample (5ae918f1b44a)",
+    files: ["kept_contact_sheet_p001.png", "kept_contact_sheet_p002.png"]
+  },
+  {
+    id: "vetoed_audit",
+    title: "Vetoed Audit (6 Pages)",
+    files: [
+      "vetoed_contact_sheet_p001.png",
+      "vetoed_contact_sheet_p002.png",
+      "vetoed_contact_sheet_p003.png",
+      "vetoed_contact_sheet_p007.png",
+      "vetoed_contact_sheet_p010.png",
+      "vetoed_contact_sheet_p013.png"
+    ]
+  }
+];
+
+const COLORS = ["#ff4d4f", "#fadb14", "#38bdf8", "#4ade80", "#f472b6", "#ffffff"];
+
+const state = {
+  tabIdx: 2, // Open directly on Vetoed Audit p001 so real markers & pins shine immediately!
+  pageByTab: TABS.map(() => 0),
+  view: "single",
+  zoom: "fit",
+  drawerOpen: true,
+  tool: "pan",
+  color: COLORS[0],
+  strokeWidth: 6,
+  showOverlay: true,
+  selectedId: null,
+  highlightCommentId: null,
+  annotations: { version: 1, sheets: {} },
+  voiceBlobs: {}, // id -> Blob (session-only in static showcase)
+  undoBySheet: {},
+  redoBySheet: {},
+  imgSize: { w: 1000, h: 1000 },
+  activeRec: null
+};
+
+const elTabbar    = document.getElementById("tabbar");
+const elPills     = document.getElementById("pills");
+const elViewport  = document.getElementById("viewport");
+const elWorkspace = document.getElementById("workspace");
+const elCounter   = document.getElementById("counter");
+const elPathBox   = document.getElementById("pathBox");
+const elPrev      = document.getElementById("prevBtn");
+const elNext      = document.getElementById("nextBtn");
+const elSingle    = document.getElementById("modeSingle");
+const elGrid      = document.getElementById("modeGrid");
+const elZoom      = document.getElementById("zoomBtn");
+const elDrawerBtn = document.getElementById("drawerBtn");
+const elDrawerTag = document.getElementById("drawerSheetTag");
+const elDrawerList= document.getElementById("drawerList");
+const elNewComment= document.getElementById("newCommentInput");
+const elAddComment= document.getElementById("addCommentBtn");
+const elSwatches  = document.getElementById("swatches");
+const elStroke    = document.getElementById("strokeSelect");
+const elUndo      = document.getElementById("undoBtn");
+const elRedo      = document.getElementById("redoBtn");
+const elDelSel    = document.getElementById("delSelBtn");
+const elToggleOv  = document.getElementById("toggleOverlayBtn");
+const elClear     = document.getElementById("clearBtn");
+const elExportPng = document.getElementById("exportPngBtn");
+const elExportMd  = document.getElementById("exportMdBtn");
+const elResetDemo = document.getElementById("resetDemoBtn");
+const elSaveStat  = document.getElementById("saveStatus");
+const elRecBtn    = document.getElementById("recBtn");
+const elRecLabel  = document.getElementById("recLabel");
+const elRecBanner = document.getElementById("recBanner");
+const elRecTarget = document.getElementById("recTarget");
+const elRecTimer  = document.getElementById("recTimer");
+const elRecBStop  = document.getElementById("recBannerStop");
+const elToasts    = document.getElementById("toasts");
+
+function toast(msg, kind = "info", ms = 3600) {
+  const d = document.createElement("div");
+  d.className = "toast " + kind;
+  d.textContent = msg;
+  elToasts.appendChild(d);
+  setTimeout(() => d.remove(), ms);
+}
+
+function sheetKeyFor(tabIdx, pageIdx) {
+  return TABS[tabIdx].files[pageIdx];
+}
+function currentSheetKey() {
+  return sheetKeyFor(state.tabIdx, state.pageByTab[state.tabIdx]);
+}
+function imgUrlFor(file) {
+  return `./sheets/${file}`;
+}
+function ensureSheet(key) {
+  if (!state.annotations.sheets[key]) {
+    state.annotations.sheets[key] = { shapes: [], comments: [] };
+  }
+  const s = state.annotations.sheets[key];
+  if (!Array.isArray(s.shapes)) s.shapes = [];
+  if (!Array.isArray(s.comments)) s.comments = [];
+  return s;
+}
+function sheetItemCount(key) {
+  const s = state.annotations.sheets[key];
+  if (!s) return 0;
+  return (s.shapes?.length || 0) + (s.comments?.length || 0);
+}
+function shortLabel(name) {
+  const m = name.match(/_p(\d+)\.png$/);
+  return m ? `p${m[1]}` : "Top 10";
+}
+function fmtDuration(ms) {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+}
+function fmtBytes(n) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+function uid(prefix = "id") {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function shapeAnchor(sh) {
+  if (sh.type === "rect") return { x: Math.min(sh.x1, sh.x2), y: Math.min(sh.y1, sh.y2) };
+  if (sh.type === "arrow") return { x: sh.x1, y: sh.y1 };
+  if (sh.type === "ellipse") return { x: (sh.x1 + sh.x2) / 2, y: Math.min(sh.y1, sh.y2) };
+  if (sh.type === "freeform" && sh.points?.length) return { x: sh.points[0][0], y: sh.points[0][1] };
+  return { x: sh.x || 0, y: sh.y || 0 };
+}
+
+function syncMarkerComments(sheet) {
+  const shapeById = new Map((sheet.shapes || []).map(s => [s.id, s]));
+  sheet.comments = (sheet.comments || []).filter(c => c.kind !== "marker" || shapeById.has(c.shapeId));
+  const linked = new Set(sheet.comments.filter(c => c.kind === "marker").map(c => c.shapeId));
+  for (const sh of (sheet.shapes || [])) {
+    if (sh.type === "text" || linked.has(sh.id)) continue;
+    const anc = shapeAnchor(sh);
+    sheet.comments.push({
+      id: uid("mkr"), kind: "marker", shapeId: sh.id, shapeType: sh.type,
+      color: sh.color, x: anc.x, y: anc.y, text: "",
+      createdAt: new Date().toISOString().slice(0, 19)
+    });
+  }
+}
+
+function takeSnapshot(sheet) {
+  return JSON.stringify({
+    shapes: sheet.shapes,
+    nonVoiceComments: sheet.comments.filter(c => c.kind !== "voice")
+  });
+}
+function restoreSnapshot(sheet, raw) {
+  const snap = JSON.parse(raw);
+  const voices = sheet.comments.filter(c => c.kind === "voice");
+  sheet.shapes = snap.shapes || [];
+  sheet.comments = [...(snap.nonVoiceComments || []), ...voices];
+}
+function pushUndo(key) {
+  const s = ensureSheet(key);
+  const stack = state.undoBySheet[key] || (state.undoBySheet[key] = []);
+  stack.push(takeSnapshot(s));
+  if (stack.length > 50) stack.shift();
+  state.redoBySheet[key] = [];
+}
+
+function saveLocal() {
+  try {
+    // Strip session-only audio blob URLs before saving to localStorage
+    const clean = { version: 1, sheets: {} };
+    for (const [k, s] of Object.entries(state.annotations.sheets)) {
+      clean.sheets[k] = {
+        shapes: s.shapes || [],
+        comments: (s.comments || []).filter(c => c.kind !== "voice")
+      };
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    elSaveStat.textContent = "Saved locally";
+  } catch {
+    elSaveStat.textContent = "Session only";
+  }
+}
+
+function loadAnnotations() {
+  let data = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) data = JSON.parse(raw);
+  } catch {}
+  if (!data || !data.sheets) {
+    data = JSON.parse(JSON.stringify(SEED_ANNOTATIONS));
+  }
+  state.annotations = data;
+  Object.values(state.annotations.sheets).forEach(s => {
+    if (!Array.isArray(s.shapes)) s.shapes = [];
+    if (!Array.isArray(s.comments)) s.comments = [];
+    syncMarkerComments(s);
+  });
+  render();
+}
+
+// ================= CLIENT-SIDE VOICE RECORDING =================
+function updateRecUI() {
+  const rec = state.activeRec;
+  if (rec && !rec.stopped) {
+    const elapsed = fmtDuration(Date.now() - rec.startedAt);
+    elRecBtn.classList.add("recording");
+    elRecLabel.textContent = `Stop ${elapsed}`;
+    elRecBanner.classList.add("show");
+    elRecTarget.textContent = rec.sheetKey;
+    elRecTimer.textContent = elapsed;
+  } else {
+    elRecBtn.classList.remove("recording");
+    elRecLabel.textContent = "Record";
+    elRecBanner.classList.remove("show");
+  }
+}
+
+async function startRecording() {
+  if (state.activeRec && !state.activeRec.stopped) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast("Microphone API requires HTTPS or localhost.", "err");
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    toast("Microphone permission denied or unavailable: " + err.message, "err", 4500);
+    return;
+  }
+
+  const sheetKey = currentSheetKey();
+  const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+  const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+  let recorder;
+  try {
+    recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+  } catch (err) {
+    stream.getTracks().forEach(t => t.stop());
+    toast("Failed to start recorder: " + err.message, "err");
+    return;
+  }
+
+  const rec = {
+    sheetKey, recorder, stream,
+    mimeType: recorder.mimeType || mimeType || "audio/webm",
+    chunks: [], startedAt: Date.now(), stopped: false, stopMeta: null, timerId: null
+  };
+
+  recorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) rec.chunks.push(ev.data); };
+  recorder.onstop = () => {
+    clearInterval(rec.timerId);
+    rec.stream.getTracks().forEach(t => t.stop());
+    const meta = rec.stopMeta || { truncated: false, reason: "" };
+    const durationMs = Date.now() - rec.startedAt;
+    const blob = new Blob(rec.chunks, { type: rec.mimeType });
+    if (state.activeRec === rec) {
+      state.activeRec = null;
+      updateRecUI();
+    }
+    if (blob.size === 0) { toast("Empty recording discarded.", "warn"); renderPills(); return; }
+
+    const id = uid("voice");
+    const ext = rec.mimeType.includes("ogg") ? ".ogg" : (rec.mimeType.includes("mp4") ? ".mp4" : ".webm");
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
+    const audioFile = `${rec.sheetKey.replace(/\.png$/i, "")}_${stamp}${meta.truncated ? "_TRUNCATED" : ""}${ext}`;
+    const audioUrl = URL.createObjectURL(blob);
+    state.voiceBlobs[id] = blob;
+
+    const record = {
+      id, kind: "voice", sheetKey: rec.sheetKey,
+      audioFile, audioUrl, mimeType: rec.mimeType,
+      bytes: blob.size, durationMs,
+      truncated: !!meta.truncated,
+      truncateReason: meta.truncated ? (meta.reason || "sheet changed before manual stop") : "",
+      text: meta.truncated ? `[Truncated recording — ${meta.reason || "sheet changed before manual stop"}]` : "",
+      createdAt: new Date().toISOString().slice(0, 19)
+    };
+    ensureSheet(rec.sheetKey).comments.push(record);
+    toast(
+      meta.truncated
+        ? `Truncated recording stopped & filed → ${rec.sheetKey}`
+        : `Voice note filed in session → ${rec.sheetKey} (${fmtDuration(durationMs)})`,
+      meta.truncated ? "warn" : "ok",
+      4000
+    );
+    renderTabbar(); renderPills();
+    if (currentSheetKey() === rec.sheetKey) renderDrawer();
+  };
+
+  state.activeRec = rec;
+  recorder.start(250);
+  rec.timerId = setInterval(updateRecUI, 300);
+  updateRecUI();
+  renderPills();
+  toast(`Recording started for ${sheetKey}`, "ok", 2200);
+}
+
+function stopActiveRecording({ truncated = false, reason = "" } = {}) {
+  const rec = state.activeRec;
+  if (!rec || rec.stopped) return false;
+  rec.stopped = true;
+  rec.stopMeta = { truncated, reason };
+  clearInterval(rec.timerId);
+  if (rec.recorder.state !== "inactive") {
+    try { rec.recorder.requestData(); } catch {}
+    rec.recorder.stop();
+  }
+  updateRecUI();
+  return true;
+}
+
+function navigateTo({ tabIdx = state.tabIdx, pageIdx = null, view = state.view } = {}) {
+  const nextPage = pageIdx !== null ? pageIdx : state.pageByTab[tabIdx];
+  const prevKey = currentSheetKey();
+  const nextKey = sheetKeyFor(tabIdx, nextPage);
+
+  if (state.activeRec && !state.activeRec.stopped) {
+    if (nextKey !== state.activeRec.sheetKey || view === "grid") {
+      const reason = view === "grid"
+        ? "switched to grid view before manual stop"
+        : `sheet changed from ${prevKey} to ${nextKey} before manual stop`;
+      stopActiveRecording({ truncated: true, reason });
+    }
+  }
+
+  state.tabIdx = tabIdx;
+  state.pageByTab[tabIdx] = nextPage;
+  state.view = view;
+  state.selectedId = null;
+  state.highlightCommentId = null;
+  render();
+}
+
+// ================= SVG OVERLAY =================
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+function clientToSvgPoint(svg, clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(ctm.inverse());
+  return { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
+}
+function buildArrowMarkers(svg) {
+  const defs = svgEl("defs");
+  COLORS.forEach(c => {
+    const id = "arrow-" + c.replace("#", "");
+    const m = svgEl("marker", {
+      id, viewBox: "0 0 10 10", refX: "8.5", refY: "5",
+      markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse"
+    });
+    m.appendChild(svgEl("path", { d: "M 0 1.5 L 10 5 L 0 8.5 z", fill: c }));
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+}
+
+function renderOverlayShapesInto(svg, key, imgW, imgH, draft = null, interactive = false) {
+  svg.innerHTML = "";
+  buildArrowMarkers(svg);
+  const sheet = ensureSheet(key);
+  const allShapes = draft ? [...sheet.shapes, draft] : sheet.shapes;
+
+  allShapes.forEach(item => {
+    const linkedComment = !draft && sheet.comments.find(c => c.kind === "marker" && c.shapeId === item.id);
+    const isSelected = interactive && (
+      item.id === state.selectedId ||
+      (linkedComment && (linkedComment.id === state.highlightCommentId || linkedComment.id === state.selectedId))
+    );
+    const g = svgEl("g", {
+      class: "annot-item" + (isSelected ? " annot-selected" : ""),
+      "data-id": item.id || ""
+    });
+
+    if (item.type === "freeform" && item.points?.length) {
+      const d = item.points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+      g.appendChild(svgEl("path", {
+        d, fill: "none", stroke: item.color, "stroke-width": item.strokeWidth,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+      }));
+    } else if (item.type === "arrow") {
+      const markerId = "arrow-" + (item.color || COLORS[0]).replace("#", "");
+      g.appendChild(svgEl("line", {
+        x1: item.x1, y1: item.y1, x2: item.x2, y2: item.y2,
+        stroke: item.color, "stroke-width": item.strokeWidth,
+        "stroke-linecap": "round", "marker-end": `url(#${markerId})`
+      }));
+    } else if (item.type === "rect") {
+      const x = Math.min(item.x1, item.x2), y = Math.min(item.y1, item.y2);
+      const w = Math.abs(item.x2 - item.x1), h = Math.abs(item.y2 - item.y1);
+      g.appendChild(svgEl("rect", {
+        x, y, width: w, height: h,
+        fill: "rgba(0,0,0,0.06)", stroke: item.color, "stroke-width": item.strokeWidth
+      }));
+    } else if (item.type === "ellipse") {
+      const cx = (item.x1 + item.x2) / 2, cy = (item.y1 + item.y2) / 2;
+      const rx = Math.abs(item.x2 - item.x1) / 2, ry = Math.abs(item.y2 - item.y1) / 2;
+      g.appendChild(svgEl("ellipse", {
+        cx, cy, rx, ry,
+        fill: "rgba(0,0,0,0.06)", stroke: item.color, "stroke-width": item.strokeWidth
+      }));
+    } else if (item.type === "text") {
+      const fontSize = Math.max(18, (item.strokeWidth || 6) * 4.5);
+      const txt = svgEl("text", {
+        x: item.x, y: item.y, fill: item.color,
+        "font-size": fontSize, "font-weight": "700",
+        "font-family": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+        stroke: "#000", "stroke-width": Math.max(2, fontSize * 0.12),
+        "paint-order": "stroke"
+      });
+      txt.textContent = item.text;
+      g.appendChild(txt);
+    }
+
+    if (interactive && item.id && !draft) {
+      g.addEventListener("pointerdown", e => {
+        if (state.tool !== "pan") return;
+        e.stopPropagation();
+        state.selectedId = item.id;
+        if (linkedComment) {
+          state.highlightCommentId = linkedComment.id;
+          state.drawerOpen = true;
+          elWorkspace.classList.remove("drawer-hidden");
+          renderDrawer();
+          const card = elDrawerList.querySelector(`[data-comment-id="${linkedComment.id}"]`);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        renderOverlayShapes(svg);
+        updateDrawButtons();
+      });
+    }
+    svg.appendChild(g);
+  });
+
+  const shapeById = new Map(sheet.shapes.map(s => [s.id, s]));
+  const numberedItems = sheet.comments.filter(c =>
+    (c.kind === "pin" && typeof c.x === "number") ||
+    (c.kind === "marker" && shapeById.has(c.shapeId))
+  );
+  const pinRadius = Math.max(16, Math.round(Math.min(imgW, imgH) * 0.014));
+  numberedItems.forEach((item, idx) => {
+    const isPin = item.kind === "pin";
+    const sh = isPin ? null : shapeById.get(item.shapeId);
+    const pt = isPin ? { x: item.x, y: item.y } : shapeAnchor(sh);
+    const r = isPin ? pinRadius : Math.max(13, Math.round(pinRadius * 0.85));
+    const isSel = interactive && (
+      item.id === state.selectedId ||
+      item.id === state.highlightCommentId ||
+      (sh && sh.id === state.selectedId)
+    );
+    const g = svgEl("g", {
+      class: "annot-item" + (isSel ? " annot-selected" : ""),
+      "data-pin": item.id
+    });
+    g.appendChild(svgEl("circle", {
+      cx: pt.x, cy: pt.y, r,
+      fill: item.color || sh?.color || "#1f6feb", stroke: "#fff",
+      "stroke-width": Math.max(2.5, r * 0.16)
+    }));
+    const lbl = svgEl("text", {
+      x: pt.x, y: pt.y + r * 0.36,
+      "text-anchor": "middle", fill: "#fff",
+      "font-size": Math.round(r * 1.1), "font-weight": "700",
+      "font-family": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    });
+    lbl.textContent = String(idx + 1);
+    g.appendChild(lbl);
+    if (interactive) {
+      g.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        state.selectedId = sh ? sh.id : item.id;
+        state.highlightCommentId = item.id;
+        state.drawerOpen = true;
+        elWorkspace.classList.remove("drawer-hidden");
+        renderOverlayShapes(svg);
+        renderDrawer();
+        updateDrawButtons();
+        const card = elDrawerList.querySelector(`[data-comment-id="${item.id}"]`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+    svg.appendChild(g);
+  });
+}
+
+function renderOverlayShapes(svg, draft = null) {
+  renderOverlayShapesInto(svg, currentSheetKey(), state.imgSize.w, state.imgSize.h, draft, true);
+}
+
+function attachDrawingHandlers(stage, img, svg) {
+  let draft = null;
+
+  svg.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    if (state.tool === "pan") {
+      if (state.selectedId) {
+        state.selectedId = null;
+        renderOverlayShapes(svg);
+        updateDrawButtons();
+      }
+      return;
+    }
+
+    e.preventDefault();
+    const p = clientToSvgPoint(svg, e.clientX, e.clientY);
+
+    if (state.tool === "text") {
+      openInlineTextEditor(stage, svg, p.x, p.y, e.clientX, e.clientY);
+      return;
+    }
+
+    if (state.tool === "pin") {
+      const key = currentSheetKey();
+      const sheet = ensureSheet(key);
+      pushUndo(key);
+      const pinId = uid("pin");
+      sheet.comments.push({
+        id: pinId, kind: "pin", x: p.x, y: p.y,
+        color: state.color, text: "",
+        createdAt: new Date().toISOString().slice(0, 19)
+      });
+      state.selectedId = pinId;
+      state.highlightCommentId = pinId;
+      state.drawerOpen = true;
+      elWorkspace.classList.remove("drawer-hidden");
+      saveLocal();
+      renderOverlayShapes(svg);
+      renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+      setTimeout(() => {
+        const ta = elDrawerList.querySelector(`[data-comment-id="${pinId}"] textarea`);
+        if (ta) ta.focus();
+      }, 20);
+      return;
+    }
+
+    svg.setPointerCapture(e.pointerId);
+    if (state.tool === "freeform") {
+      draft = { id: uid("sh"), type: "freeform", color: state.color, strokeWidth: state.strokeWidth, points: [[p.x, p.y]] };
+    } else {
+      draft = { id: uid("sh"), type: state.tool, color: state.color, strokeWidth: state.strokeWidth, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+    }
+    renderOverlayShapes(svg, draft);
+  });
+
+  svg.addEventListener("pointermove", e => {
+    if (!draft) return;
+    const p = clientToSvgPoint(svg, e.clientX, e.clientY);
+    if (draft.type === "freeform") {
+      const last = draft.points[draft.points.length - 1];
+      if (Math.hypot(p.x - last[0], p.y - last[1]) >= 2) draft.points.push([p.x, p.y]);
+    } else {
+      draft.x2 = p.x; draft.y2 = p.y;
+    }
+    renderOverlayShapes(svg, draft);
+  });
+
+  svg.addEventListener("pointerup", e => {
+    if (!draft) return;
+    const finished = draft;
+    draft = null;
+    try { svg.releasePointerCapture(e.pointerId); } catch {}
+    const valid = finished.type === "freeform"
+      ? finished.points.length >= 2
+      : Math.hypot(finished.x2 - finished.x1, finished.y2 - finished.y1) >= 4;
+
+    if (valid) {
+      const key = currentSheetKey();
+      pushUndo(key);
+      const sheet = ensureSheet(key);
+      sheet.shapes.push(finished);
+      const anc = shapeAnchor(finished);
+      const mkrId = uid("mkr");
+      sheet.comments.push({
+        id: mkrId, kind: "marker", shapeId: finished.id, shapeType: finished.type,
+        color: finished.color, x: anc.x, y: anc.y, text: "",
+        createdAt: new Date().toISOString().slice(0, 19)
+      });
+      state.selectedId = finished.id;
+      state.highlightCommentId = mkrId;
+      state.drawerOpen = true;
+      elWorkspace.classList.remove("drawer-hidden");
+      saveLocal();
+      renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+      setTimeout(() => {
+        const card = elDrawerList.querySelector(`[data-comment-id="${mkrId}"]`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const ta = card?.querySelector("textarea");
+        if (ta) ta.focus();
+      }, 20);
+    }
+    renderOverlayShapes(svg);
+  });
+}
+
+function openInlineTextEditor(stage, svg, svgX, svgY, clientX, clientY) {
+  const existing = stage.querySelector(".inline-text-box");
+  if (existing) existing.remove();
+  const rect = stage.getBoundingClientRect();
+  const box = document.createElement("div");
+  box.className = "inline-text-box";
+  box.style.left = Math.max(4, Math.min(rect.width - 280, clientX - rect.left)) + "px";
+  box.style.top = Math.max(4, Math.min(rect.height - 44, clientY - rect.top)) + "px";
+  const inp = document.createElement("input");
+  inp.placeholder = "Label text…";
+  const ok = document.createElement("button");
+  ok.className = "btn active";
+  ok.textContent = "Place";
+
+  const commit = () => {
+    const val = inp.value.trim();
+    box.remove();
+    if (!val) return;
+    const key = currentSheetKey();
+    pushUndo(key);
+    const sh = { id: uid("txt"), type: "text", x: svgX, y: svgY, text: val, color: state.color, strokeWidth: state.strokeWidth };
+    ensureSheet(key).shapes.push(sh);
+    state.selectedId = sh.id;
+    saveLocal();
+    renderOverlayShapes(svg); renderTabbar(); renderPills(); updateDrawButtons();
+  };
+  ok.onclick = commit;
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    if (e.key === "Escape") { e.preventDefault(); box.remove(); }
+  });
+  box.appendChild(inp); box.appendChild(ok);
+  stage.appendChild(box); inp.focus();
+}
+
+// ================= RENDERING =================
+function renderTabbar() {
+  elTabbar.innerHTML = "";
+  TABS.forEach((t, i) => {
+    const noteCount = t.files.reduce((acc, f) => acc + sheetItemCount(f), 0);
+    const d = document.createElement("div");
+    d.className = "tab" + (i === state.tabIdx ? " active" : "");
+    d.innerHTML =
+      `<span>${t.title}</span>` +
+      (noteCount > 0 ? `<span class="note-dot" title="${noteCount} annotation(s)/note(s)"></span>` : "") +
+      `<span class="badge">${t.files.length}</span>`;
+    d.onclick = () => navigateTo({ tabIdx: i });
+    elTabbar.appendChild(d);
+  });
+  const sp = document.createElement("div");
+  sp.className = "spacer";
+  elTabbar.appendChild(sp);
+  const meta = document.createElement("div");
+  meta.className = "meta-tag";
+  meta.innerHTML = `<span class="static-pill">STATIC SHOWCASE</span><span>Immediatkommission · Akte 2026-002 (Roman WFI L3) · ←/→ · 1-3 · R rec · V/D/A/B/C/T/P · Z · H</span>`;
+  elTabbar.appendChild(meta);
+}
+
+function renderPills() {
+  const tab = TABS[state.tabIdx];
+  const idx = state.pageByTab[state.tabIdx];
+  elPills.style.display = tab.files.length > 1 ? "flex" : "none";
+  elPills.innerHTML = "";
+  tab.files.forEach((f, i) => {
+    const hasNotes = sheetItemCount(f) > 0;
+    const isRecHere = state.activeRec && !state.activeRec.stopped && state.activeRec.sheetKey === f;
+    const b = document.createElement("button");
+    b.className = "pill" + (i === idx && state.view === "single" ? " active" : "");
+    b.innerHTML =
+      `<span>${shortLabel(f)}</span>` +
+      (isRecHere ? `<span class="dot rec"></span>` : (hasNotes ? `<span class="dot"></span>` : ""));
+    b.onclick = () => navigateTo({ pageIdx: i, view: "single" });
+    elPills.appendChild(b);
+  });
+}
+
+function updateDrawButtons() {
+  const key = currentSheetKey();
+  document.querySelectorAll("[data-tool]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tool === state.tool);
+  });
+  elUndo.disabled = !(state.undoBySheet[key]?.length);
+  elRedo.disabled = !(state.redoBySheet[key]?.length);
+  elDelSel.disabled = !state.selectedId;
+  elToggleOv.classList.toggle("active", state.showOverlay);
+  elToggleOv.textContent = state.showOverlay ? "Overlay: On" : "Overlay: Off";
+
+  const svg = document.getElementById("activeOverlay");
+  if (svg) {
+    svg.classList.toggle("hidden", !state.showOverlay);
+    svg.classList.remove("tool-pan", "tool-draw", "tool-text", "tool-pin");
+    if (state.tool === "pan") svg.classList.add("tool-pan");
+    else if (state.tool === "text") svg.classList.add("tool-text");
+    else if (state.tool === "pin") svg.classList.add("tool-pin");
+    else svg.classList.add("tool-draw");
+  }
+}
+
+function renderDrawer() {
+  const key = currentSheetKey();
+  const sheet = ensureSheet(key);
+  elDrawerTag.textContent = shortLabel(key);
+  elDrawerBtn.textContent = `Notes (${sheet.comments.length})`;
+  elDrawerBtn.classList.toggle("active", state.drawerOpen);
+  elWorkspace.classList.toggle("drawer-hidden", !state.drawerOpen);
+
+  elDrawerList.innerHTML = "";
+  if (!sheet.comments.length) {
+    elDrawerList.innerHTML = `<div class="empty-notes">No comments or voice notes on this sheet.<br><br>Try drawing a <strong>Rect</strong> (<code>B</code>), <strong>Arrow</strong> (<code>A</code>), <strong>Pin</strong> (<code>P</code>), or hit <strong>Record</strong> (<code>R</code>) and switch sheets to test auto-truncated voice filing.</div>`;
+    return;
+  }
+
+  let markerNum = 0;
+  const shapeIdSet = new Set(sheet.shapes.map(s => s.id));
+  sheet.comments.forEach(item => {
+    if (item.kind === "pin" || (item.kind === "marker" && shapeIdSet.has(item.shapeId))) markerNum++;
+    const card = document.createElement("div");
+    card.className = "comment-card"
+      + (item.id === state.highlightCommentId ? " highlight" : "")
+      + (item.truncated ? " truncated" : "");
+    card.dataset.commentId = item.id;
+
+    let badgeHtml = `<span class="tag tag-note">NOTE</span>`;
+    if (item.kind === "pin") {
+      badgeHtml = `<span class="tag tag-pin" style="background:${item.color || '#1f6feb'}">PIN #${markerNum}</span>`;
+    } else if (item.kind === "marker") {
+      const label = (item.shapeType || "MARK").toUpperCase();
+      badgeHtml = `<span class="tag tag-pin" style="background:${item.color || '#1f6feb'}">${label} #${markerNum}</span>`;
+    } else if (item.kind === "voice") {
+      badgeHtml = `<span class="tag tag-voice">VOICE ${fmtDuration(item.durationMs || 0)}</span>`
+        + (item.truncated ? ` <span class="tag tag-trunc">TRUNCATED</span>` : "");
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "comment-meta";
+    meta.innerHTML = `<div>${badgeHtml}</div><div style="display:flex;align-items:center;gap:4px;"><span>${(item.createdAt || "").replace("T", " ").slice(11, 19)}</span><button class="icon-del" title="Delete">✕</button></div>`;
+    meta.querySelector(".icon-del").onclick = () => {
+      if (item.kind === "voice" && item.audioUrl) {
+        URL.revokeObjectURL(item.audioUrl);
+        delete state.voiceBlobs[item.id];
+      }
+      if (item.kind === "marker" && item.shapeId) {
+        pushUndo(key);
+        sheet.shapes = sheet.shapes.filter(s => s.id !== item.shapeId);
+        if (state.selectedId === item.shapeId) state.selectedId = null;
+      }
+      sheet.comments = sheet.comments.filter(c => c.id !== item.id);
+      if (state.selectedId === item.id) state.selectedId = null;
+      saveLocal();
+      renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+      const svg = document.getElementById("activeOverlay");
+      if (svg) renderOverlayShapes(svg);
+    };
+    card.appendChild(meta);
+
+    if (item.kind === "voice" && item.audioUrl) {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.src = item.audioUrl;
+      card.appendChild(audio);
+    }
+
+    const ta = document.createElement("textarea");
+    ta.value = item.text || "";
+    ta.placeholder = item.kind === "voice" ? "Optional note / transcript…" : "Comment text…";
+    ta.addEventListener("input", () => { item.text = ta.value; saveLocal(); });
+    ta.addEventListener("focus", () => {
+      state.highlightCommentId = item.id;
+      if (item.kind === "pin") state.selectedId = item.id;
+      else if (item.kind === "marker" && item.shapeId) state.selectedId = item.shapeId;
+      const svg = document.getElementById("activeOverlay");
+      if (svg) renderOverlayShapes(svg);
+      updateDrawButtons();
+    });
+    card.appendChild(ta);
+    elDrawerList.appendChild(card);
+  });
+}
+
+function renderViewport() {
+  const tab = TABS[state.tabIdx];
+  const idx = state.pageByTab[state.tabIdx];
+  const file = tab.files[idx];
+
+  elViewport.innerHTML = "";
+  elViewport.className = "viewport " + (state.view === "single" ? state.zoom : "grid-wrap");
+
+  if (state.view === "single") {
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    const img = document.createElement("img");
+    img.className = "main-img";
+    img.src = imgUrlFor(file);
+    img.alt = file;
+
+    const svg = svgEl("svg", { id: "activeOverlay", class: "overlay" });
+    img.onload = () => {
+      state.imgSize = { w: img.naturalWidth || 1000, h: img.naturalHeight || 1000 };
+      svg.setAttribute("viewBox", `0 0 ${state.imgSize.w} ${state.imgSize.h}`);
+      renderOverlayShapes(svg);
+      updateDrawButtons();
+    };
+    img.ondblclick = () => {
+      if (state.tool === "pan") { state.zoom = state.zoom === "fit" ? "actual" : "fit"; render(); }
+    };
+    attachDrawingHandlers(stage, img, svg);
+    stage.appendChild(img); stage.appendChild(svg);
+    elViewport.appendChild(stage);
+  } else {
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    tab.files.forEach((f, i) => {
+      const cnt = sheetItemCount(f);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        `<img loading="lazy" src="${imgUrlFor(f)}" alt="${f}" />` +
+        `<div class="card-label"><span>${shortLabel(f)} — ${f}</span>` +
+        (cnt > 0 ? `<span class="badge">${cnt}</span>` : "") + `</div>`;
+      card.onclick = () => navigateTo({ pageIdx: i, view: "single" });
+      grid.appendChild(card);
+    });
+    elViewport.appendChild(grid);
+  }
+}
+
+function render() {
+  const tab = TABS[state.tabIdx];
+  const idx = state.pageByTab[state.tabIdx];
+  const file = tab.files[idx];
+
+  renderTabbar();
+  renderPills();
+  elPrev.disabled = state.view === "grid" || idx <= 0;
+  elNext.disabled = state.view === "grid" || idx >= tab.files.length - 1;
+  elCounter.textContent = `${idx + 1} / ${tab.files.length}`;
+  elPathBox.textContent = `sheets/${file}  (Akte 2026-002 · run 5ae918f1b44a · Abell 3128 L3)`;
+  elSingle.classList.toggle("active", state.view === "single");
+  elGrid.classList.toggle("active", state.view === "grid");
+  elZoom.classList.toggle("active", state.zoom === "actual");
+  elZoom.textContent = state.zoom === "fit" ? "Zoom: Fit" : "Zoom: 100%";
+
+  renderViewport();
+  renderDrawer();
+  updateDrawButtons();
+  updateRecUI();
+}
+
+// ================= CLIENT-SIDE PNG / MD / ZIP EXPORT =================
+async function renderSheetToAnnotatedPngBlob(file) {
+  const img = await new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error("Failed to load " + file));
+    im.src = imgUrlFor(file);
+  });
+  const w = img.naturalWidth || 1000, h = img.naturalHeight || 1000;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+
+  const s = ensureSheet(file);
+  const hasOverlay = (s.shapes?.length || 0) > 0 || s.comments.some(c => c.kind === "pin");
+  if (hasOverlay && state.showOverlay) {
+    const svg = svgEl("svg", { xmlns: SVG_NS, viewBox: `0 0 ${w} ${h}`, width: String(w), height: String(h) });
+    renderOverlayShapesInto(svg, file, w, h, null, false);
+    const xml = new XMLSerializer().serializeToString(svg);
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+    await new Promise(resolve => {
+      const ov = new Image();
+      ov.onload = () => { ctx.drawImage(ov, 0, 0); URL.revokeObjectURL(url); resolve(); };
+      ov.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+      ov.src = url;
+    });
+  }
+  return await new Promise((resolve, reject) => {
+    try { canvas.toBlob(b => b ? resolve(b) : reject(new Error("Canvas export blocked")), "image/png"); }
+    catch (err) { reject(err); }
+  });
+}
+
+async function exportAnnotatedPng() {
+  if (state.view !== "single") { toast("Switch to Single view to export PNG.", "warn"); return; }
+  try {
+    const file = currentSheetKey();
+    const blob = await renderSheetToAnnotatedPngBlob(file);
+    const a = document.createElement("a");
+    a.download = `${file.replace(/\.png$/i, "")}_annotated.png`;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`Exported ${a.download}`, "ok");
+  } catch (err) {
+    toast("PNG export requires serving over HTTP/HTTPS (blocked on file://): " + err.message, "warn", 5000);
+  }
+}
+
+function buildSummaryMarkdown(sheetKeys, promptNote = "", imageMap = {}) {
+  const lines = [
+    `# Vetting Review Packet — Akte 2026-002 (Showcase)`,
+    `- **Run:** \`5ae918f1b44a\``,
+    `- **Exported:** ${new Date().toISOString()}`,
+    `- **Sheets included:** ${sheetKeys.length}`,
+    ""
+  ];
+  if (promptNote) lines.push("## Reviewer Prompt", promptNote, "");
+  lines.push("## Sheet-by-Sheet Review", "");
+
+  sheetKeys.forEach(key => {
+    const s = ensureSheet(key);
+    lines.push(`### \`${key}\``);
+    if (imageMap[key]) lines.push(`- **Annotated image:** \`${imageMap[key]}\``);
+    if (s.shapes?.length) lines.push(`- **Visual overlays:** ${s.shapes.length}`);
+    const shapeIds = new Set((s.shapes || []).map(x => x.id));
+    let n = 0;
+    (s.comments || []).forEach(c => {
+      if (c.kind === "pin") {
+        n++;
+        lines.push(`- **PIN #${n}** \`@(${Math.round(c.x)}, ${Math.round(c.y)})\`: ${c.text || "(no text)"}`);
+      } else if (c.kind === "marker" && shapeIds.has(c.shapeId)) {
+        n++;
+        lines.push(`- **${(c.shapeType || "MARK").toUpperCase()} #${n}** \`@(${Math.round(c.x || 0)}, ${Math.round(c.y || 0)})\`: ${c.text || "(no text)"}`);
+      } else if (c.kind === "voice") {
+        const flag = c.truncated ? " **[TRUNCATED]**" : "";
+        lines.push(`- **VOICE (${fmtDuration(c.durationMs || 0)})**${flag}: \`${c.audioFile}\`${c.text ? " — " + c.text : ""}`);
+      } else if (c.text) {
+        lines.push(`- **NOTE:** ${c.text}`);
+      }
+    });
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function exportNotesMarkdown() {
+  const keys = annotatedSheetKeys();
+  if (!keys.length) { toast("No comments or annotations to export.", "warn"); return; }
+  const md = buildSummaryMarkdown(keys);
+  const a = document.createElement("a");
+  a.download = "vetting_notes_2026-002.md";
+  a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+// Pure-JS uncompressed (STORE) ZIP writer — zero dependencies
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const { name, bytes } of entries) {
+    const nb = enc.encode(name);
+    const crc = crc32(bytes);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);
+    lh.setUint16(4, 20, true);
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, bytes.length, true);
+    lh.setUint32(22, bytes.length, true);
+    lh.setUint16(26, nb.length, true);
+    locals.push(new Uint8Array(lh.buffer), nb, bytes);
+
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);
+    ch.setUint16(4, 20, true);
+    ch.setUint16(6, 20, true);
+    ch.setUint32(16, crc, true);
+    ch.setUint32(20, bytes.length, true);
+    ch.setUint32(24, bytes.length, true);
+    ch.setUint16(28, nb.length, true);
+    ch.setUint32(42, offset, true);
+    centrals.push(new Uint8Array(ch.buffer), nb);
+    offset += 30 + nb.length + bytes.length;
+  }
+  const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(8, entries.length, true);
+  eocd.setUint16(10, entries.length, true);
+  eocd.setUint32(12, cdSize, true);
+  eocd.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, new Uint8Array(eocd.buffer)], { type: "application/zip" });
+}
+
+// ================= PACKET MODAL =================
+const elPacketBtn      = document.getElementById("packetBtn");
+const elPktModal       = document.getElementById("pktModal");
+const elPktCloseBtn    = document.getElementById("pktCloseBtn");
+const elPktAnnotCount  = document.getElementById("pktAnnotCount");
+const elPktCurrentName = document.getElementById("pktCurrentName");
+const elPktPromptInput = document.getElementById("pktPromptInput");
+const elPktBuildBtn    = document.getElementById("pktBuildBtn");
+const elPktReady       = document.getElementById("pktReady");
+const elPktMetaLine    = document.getElementById("pktMetaLine");
+const elPktFilesList   = document.getElementById("pktFilesList");
+const elPktDlZip       = document.getElementById("pktDownloadZipBtn");
+const elPktCopySum     = document.getElementById("pktCopySummaryBtn");
+const elScopeAnnotOpt  = document.getElementById("scopeAnnotatedOpt");
+const elScopeCurrOpt   = document.getElementById("scopeCurrentOpt");
+
+let lastZip = null;
+
+function annotatedSheetKeys() {
+  const allValid = new Set(TABS.flatMap(t => t.files));
+  return Object.entries(state.annotations.sheets)
+    .filter(([k, s]) => allValid.has(k) && ((s.shapes?.length || 0) > 0 || (s.comments?.length || 0) > 0))
+    .map(([k]) => k)
+    .sort();
+}
+function syncScopeStyles() {
+  const val = document.querySelector('input[name="pktScope"]:checked')?.value || "annotated";
+  elScopeAnnotOpt.classList.toggle("active", val === "annotated");
+  elScopeCurrOpt.classList.toggle("active", val === "current");
+}
+document.querySelectorAll('input[name="pktScope"]').forEach(r => r.onchange = syncScopeStyles);
+
+elPacketBtn.onclick = () => {
+  const keys = annotatedSheetKeys();
+  elPktAnnotCount.textContent = String(keys.length);
+  elPktCurrentName.textContent = currentSheetKey();
+  const target = keys.length > 0 ? "annotated" : "current";
+  const radio = document.querySelector(`input[name="pktScope"][value="${target}"]`);
+  if (radio) radio.checked = true;
+  syncScopeStyles();
+  elPktModal.classList.add("open");
+};
+elPktCloseBtn.onclick = () => elPktModal.classList.remove("open");
+elPktModal.addEventListener("click", e => { if (e.target === elPktModal) elPktModal.classList.remove("open"); });
+
+elPktBuildBtn.onclick = async () => {
+  if (state.activeRec && !state.activeRec.stopped) {
+    stopActiveRecording({ truncated: true, reason: "packet build triggered before manual stop" });
+    await new Promise(r => setTimeout(r, 400));
+  }
+  const scope = document.querySelector('input[name="pktScope"]:checked')?.value || "annotated";
+  const sheets = scope === "annotated" ? annotatedSheetKeys() : [currentSheetKey()];
+  if (!sheets.length) sheets.push(currentSheetKey());
+
+  elPktBuildBtn.disabled = true;
+  try {
+    const entries = [];
+    const imageMap = {};
+    for (let i = 0; i < sheets.length; i++) {
+      const f = sheets[i];
+      elPktBuildBtn.textContent = `Rendering ${i + 1}/${sheets.length}…`;
+      const pngBlob = await renderSheetToAnnotatedPngBlob(f);
+      const name = `${String(i + 1).padStart(2, "0")}_${f.replace(/\.png$/i, "")}_annotated.png`;
+      imageMap[f] = name;
+      entries.push({ name, bytes: new Uint8Array(await pngBlob.arrayBuffer()) });
+
+      const s = ensureSheet(f);
+      for (const c of s.comments) {
+        if (c.kind === "voice" && state.voiceBlobs[c.id]) {
+          const vb = state.voiceBlobs[c.id];
+          entries.push({ name: c.audioFile, bytes: new Uint8Array(await vb.arrayBuffer()) });
+        }
+      }
+    }
+    const summary = buildSummaryMarkdown(sheets, elPktPromptInput.value.trim(), imageMap);
+    entries.unshift({ name: "00_PACKET_SUMMARY.md", bytes: new TextEncoder().encode(summary) });
+
+    const zipBlob = buildZipBlob(entries);
+    if (lastZip?.url) URL.revokeObjectURL(lastZip.url);
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
+    lastZip = {
+      name: `vetting_packet_2026-002_${stamp}.zip`,
+      url: URL.createObjectURL(zipBlob),
+      size: zipBlob.size,
+      summary,
+      entries
+    };
+    elPktReady.style.display = "flex";
+    elPktMetaLine.textContent = `${lastZip.name} · ${entries.length} files · ${fmtBytes(lastZip.size)}`;
+    elPktFilesList.innerHTML = "";
+    entries.forEach(en => {
+      const ch = document.createElement("div");
+      ch.className = "file-chip";
+      const ic = en.name.endsWith(".png") ? "🖼" : (en.name.endsWith(".md") ? "📄" : "🎙");
+      ch.textContent = `${ic} ${en.name} (${fmtBytes(en.bytes.length)})`;
+      elPktFilesList.appendChild(ch);
+    });
+    toast(`Packet ZIP ready (${entries.length} files, ${fmtBytes(lastZip.size)})`, "ok", 4000);
+  } catch (err) {
+    toast("Packet build error (serve over HTTP/HTTPS for canvas export): " + err.message, "err", 5500);
+  } finally {
+    elPktBuildBtn.disabled = false;
+    elPktBuildBtn.textContent = "Build & Package ZIP";
+  }
+};
+
+elPktDlZip.onclick = () => {
+  if (!lastZip) return;
+  const a = document.createElement("a");
+  a.href = lastZip.url; a.download = lastZip.name; a.click();
+};
+elPktCopySum.onclick = async () => {
+  if (!lastZip) return;
+  try { await navigator.clipboard.writeText(lastZip.summary); toast("Copied 00_PACKET_SUMMARY.md.", "ok"); }
+  catch { toast("Clipboard blocked.", "warn"); }
+};
+
+// ================= WIRE CONTROLS =================
+COLORS.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "swatch" + (c === state.color ? " active" : "");
+  b.style.background = c; b.title = c;
+  b.onclick = () => {
+    state.color = c;
+    document.querySelectorAll(".swatch").forEach(x => x.classList.toggle("active", x === b));
+  };
+  elSwatches.appendChild(b);
+});
+elStroke.onchange = () => { state.strokeWidth = Number(elStroke.value) || 6; };
+document.querySelectorAll("[data-tool]").forEach(btn => {
+  btn.onclick = () => { state.tool = btn.dataset.tool; updateDrawButtons(); };
+});
+
+elPrev.onclick = () => { const i = state.pageByTab[state.tabIdx]; if (i > 0) navigateTo({ pageIdx: i - 1 }); };
+elNext.onclick = () => { const i = state.pageByTab[state.tabIdx]; if (i < TABS[state.tabIdx].files.length - 1) navigateTo({ pageIdx: i + 1 }); };
+elSingle.onclick = () => navigateTo({ view: "single" });
+elGrid.onclick   = () => navigateTo({ view: "grid" });
+elZoom.onclick   = () => { state.zoom = state.zoom === "fit" ? "actual" : "fit"; render(); };
+elDrawerBtn.onclick = () => { state.drawerOpen = !state.drawerOpen; renderDrawer(); };
+
+elRecBtn.onclick = () => {
+  if (state.activeRec && !state.activeRec.stopped) stopActiveRecording({ truncated: false });
+  else startRecording();
+};
+elRecBStop.onclick = () => stopActiveRecording({ truncated: false });
+
+function addGeneralComment() {
+  const txt = elNewComment.value.trim();
+  if (!txt) return;
+  ensureSheet(currentSheetKey()).comments.push({
+    id: uid("note"), kind: "note", text: txt, createdAt: new Date().toISOString().slice(0, 19)
+  });
+  elNewComment.value = "";
+  saveLocal(); renderDrawer(); renderTabbar(); renderPills();
+}
+elAddComment.onclick = addGeneralComment;
+elNewComment.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); addGeneralComment(); }
+});
+
+elUndo.onclick = () => {
+  const key = currentSheetKey();
+  const stack = state.undoBySheet[key];
+  if (!stack?.length) return;
+  const sheet = ensureSheet(key);
+  (state.redoBySheet[key] || (state.redoBySheet[key] = [])).push(takeSnapshot(sheet));
+  restoreSnapshot(sheet, stack.pop());
+  state.selectedId = null; saveLocal();
+  const svg = document.getElementById("activeOverlay");
+  if (svg) renderOverlayShapes(svg);
+  renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+};
+elRedo.onclick = () => {
+  const key = currentSheetKey();
+  const stack = state.redoBySheet[key];
+  if (!stack?.length) return;
+  const sheet = ensureSheet(key);
+  (state.undoBySheet[key] || (state.undoBySheet[key] = [])).push(takeSnapshot(sheet));
+  restoreSnapshot(sheet, stack.pop());
+  state.selectedId = null; saveLocal();
+  const svg = document.getElementById("activeOverlay");
+  if (svg) renderOverlayShapes(svg);
+  renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+};
+
+function deleteSelected() {
+  if (!state.selectedId) return;
+  const key = currentSheetKey();
+  const sheet = ensureSheet(key);
+  const shIdx = sheet.shapes.findIndex(s => s.id === state.selectedId);
+  if (shIdx >= 0) {
+    pushUndo(key);
+    const removedId = sheet.shapes[shIdx].id;
+    sheet.shapes.splice(shIdx, 1);
+    sheet.comments = sheet.comments.filter(c => !(c.kind === "marker" && c.shapeId === removedId));
+  } else {
+    const target = sheet.comments.find(c => c.id === state.selectedId);
+    if (target) {
+      pushUndo(key);
+      if (target.kind === "marker" && target.shapeId) sheet.shapes = sheet.shapes.filter(s => s.id !== target.shapeId);
+      sheet.comments = sheet.comments.filter(c => c.id !== state.selectedId);
+    }
+  }
+  state.selectedId = null; saveLocal();
+  const svg = document.getElementById("activeOverlay");
+  if (svg) renderOverlayShapes(svg);
+  renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+}
+elDelSel.onclick = deleteSelected;
+elToggleOv.onclick = () => { state.showOverlay = !state.showOverlay; updateDrawButtons(); };
+elClear.onclick = () => {
+  const key = currentSheetKey();
+  const sheet = ensureSheet(key);
+  if (!sheet.shapes.length) return;
+  if (!confirm(`Clear ${sheet.shapes.length} drawing(s) on ${key}?`)) return;
+  pushUndo(key);
+  sheet.shapes = [];
+  sheet.comments = sheet.comments.filter(c => c.kind !== "marker");
+  state.selectedId = null; saveLocal();
+  const svg = document.getElementById("activeOverlay");
+  if (svg) renderOverlayShapes(svg);
+  renderDrawer(); renderTabbar(); renderPills(); updateDrawButtons();
+};
+
+elExportPng.onclick = exportAnnotatedPng;
+elExportMd.onclick  = exportNotesMarkdown;
+elResetDemo.onclick = () => {
+  if (!confirm("Reset all demo annotations back to the original Akte 2026-002 audit state?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.undoBySheet = {}; state.redoBySheet = {}; state.selectedId = null;
+  loadAnnotations();
+  toast("Restored original Akte 2026-002 audit annotations.", "ok");
+};
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && elPktModal.classList.contains("open")) { elPktModal.classList.remove("open"); return; }
+  const tag = (document.activeElement?.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); elUndo.click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); elRedo.click(); return; }
+  if (e.key === "Delete" || e.key === "Backspace") { if (state.selectedId) { e.preventDefault(); deleteSelected(); } return; }
+  if (e.key === "ArrowLeft")  { elPrev.click(); return; }
+  if (e.key === "ArrowRight") { elNext.click(); return; }
+  const k = e.key.toLowerCase();
+  if (k === "r") { elRecBtn.click(); return; }
+  if (k === "z") { elZoom.click(); return; }
+  if (k === "g") { navigateTo({ view: state.view === "grid" ? "single" : "grid" }); return; }
+  if (k === "h") { elToggleOv.click(); return; }
+  const toolMap = { v: "pan", d: "freeform", a: "arrow", b: "rect", c: "ellipse", t: "text", p: "pin" };
+  if (toolMap[k]) { state.tool = toolMap[k]; updateDrawButtons(); return; }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= TABS.length) navigateTo({ tabIdx: n - 1 });
+});
+
+loadAnnotations();
+</script>
+</body>
+</html>
